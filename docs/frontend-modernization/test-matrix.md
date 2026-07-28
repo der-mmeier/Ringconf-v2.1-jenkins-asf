@@ -49,3 +49,8 @@
 - PDF
 - Admin Development
 - WooCommerce
+
+## Ring Ensemble
+
+Die verbindliche Detailmatrix fuer Step 02B/02C steht in `docs/frontend-modernization/ring-ensemble-test-matrix.md`.
+Sie deckt Startzustand, optionalen Ring-Draft, Abbrechen, Bestaetigen, erneutes Bearbeiten, Entfernen, Save/Load, Preis, PDF/WooCommerce-Blocker und Babylon-Lifecycle ab.
