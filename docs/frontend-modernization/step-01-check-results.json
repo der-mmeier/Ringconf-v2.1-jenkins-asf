@@ -1,0 +1,82 @@
+{
+  "step": 1,
+  "title": "Baseline inventarisieren",
+  "date": "2026-07-28",
+  "branch": "refactor/3.0.0-frontend-bootstrap",
+  "commit": "d58b6df63bb8fa0ac1e8a52efc153d3029f8b937",
+  "packageVersion": "2.7.10.3",
+  "toolchain": {
+    "node": "v24.18.0",
+    "npm": "12.0.1",
+    "npmEngineRequired": ">=11 <12",
+    "npmEngineStatus": "warning: local npm is outside the declared project range, but npm ci completed"
+  },
+  "checks": [
+    {
+      "command": "npm.cmd ci",
+      "exitCode": 0,
+      "result": "passed",
+      "notes": [
+        "EBADENGINE warning because npm 12.0.1 is outside required >=11 <12.",
+        "18 npm audit vulnerabilities reported by npm ci; no audit fix was run."
+      ]
+    },
+    {
+      "command": "npm.cmd run build:development",
+      "exitCode": 0,
+      "result": "passed",
+      "initialRawSize": "16.46 MB",
+      "mainRawSize": "11.82 MB",
+      "stylesRawSize": "4.68 kB"
+    },
+    {
+      "command": "npm.cmd run build:production",
+      "exitCode": 0,
+      "result": "passed_with_warning",
+      "initialRawSize": "7.50 MB",
+      "initialEstimatedTransferSize": "1.23 MB",
+      "mainRawSize": "7.46 MB",
+      "stylesRawSize": "3.69 kB",
+      "warnings": [
+        "Initial bundle exceeded maximum warning budget: budget 5.00 MB, actual 7.50 MB."
+      ]
+    },
+    {
+      "command": "npm.cmd run build:woocommerce",
+      "exitCode": 0,
+      "result": "passed",
+      "initialRawSize": "7.50 MB",
+      "initialEstimatedTransferSize": "1.23 MB",
+      "mainRawSize": "7.46 MB",
+      "stylesRawSize": "3.69 kB",
+      "includedChecks": [
+        "check-admin-exclusion --target woocommerce",
+        "build-woocommerce-package",
+        "check:woocommerce-module-entry",
+        "check:wordpress-plugin-static",
+        "check:woocommerce-package",
+        "test:wordpress-plugin-bootstrap",
+        "test:wordpress-package-validator"
+      ]
+    },
+    {
+      "command": "npm.cmd run frontend:audit",
+      "exitCode": 0,
+      "result": "passed",
+      "outputs": [
+        "docs/frontend-modernization/baseline-audit.json",
+        "docs/frontend-modernization/baseline-audit.md"
+      ]
+    },
+    {
+      "command": "npm.cmd run start",
+      "exitCode": 0,
+      "result": "passed",
+      "smoke": "HTTP 200 from http://127.0.0.1:4200/",
+      "notes": [
+        "The dev server was stopped after the smoke test.",
+        "This was a runtime reachability check, not a visual approval."
+      ]
+    }
+  ]
+}

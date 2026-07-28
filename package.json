@@ -19,6 +19,7 @@
     "deploy:dry-run:release": "node tools/deploy-sftp.mjs --dry-run --channel releases",
     "deploy:dry-run:development": "node tools/deploy-sftp.mjs --dry-run --channel development",
     "buildWoocommerce": "npm run build:woocommerce",
+    "frontend:audit": "node tools/frontend-audit/audit.mjs",
     "check:admin-exclusion": "node tools/check-admin-exclusion.mjs",
     "check:woocommerce-module-entry": "node tools/check-woocommerce-module-entry.mjs",
     "check:wordpress-plugin-static": "node tools/check-wordpress-plugin-static.mjs",
