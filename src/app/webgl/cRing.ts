@@ -402,9 +402,11 @@ export class cRing {
       that.ringData.isDirty = false;
     }
 
+    const materialOnly = (that.flags & eRingFlags.InvalidateMaterialOnly) == eRingFlags.InvalidateMaterialOnly;
+
     if (!function preComputeMeshes(): boolean {
 
-      if ((that.flags & eRingFlags.InvalidateMaterialOnly) == eRingFlags.InvalidateMaterialOnly) return true;
+      if (materialOnly) return true;
 
       that.flags |= eRingFlags.IsComputing;
 
@@ -4613,7 +4615,7 @@ export class cRing {
         }
       }
 
-      if (1) {
+      if (!materialOnly) {
         // => Alpha
         /*
         Die UV-Koordinaten werden bereits in der createMeshes() Funktion umgerechten
