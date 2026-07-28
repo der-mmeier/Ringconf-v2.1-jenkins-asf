@@ -20,19 +20,27 @@ The optional slots are prepared for serialization and loading, but they are not 
 
 | Role | Cardinality | Required | Slot | Product meaning |
 |---|---:|---|---:|---|
-| Damen-Trauring | exactly 1 | yes | 0 | left/female wedding ring in the existing pair |
-| Herren-Trauring | exactly 1 | yes | 1 | right/male wedding ring in the existing pair |
+| Damen-Trauring | 0 or 1 | at least one wedding ring must remain active | 0 | female wedding ring and primary placement anchor for optional rings |
+| Herren-Trauring | 0 or 1 | at least one wedding ring must remain active | 1 | male wedding ring in the existing pair |
 | Verlobungsring | 0 or 1 | no | 2 | optional additional engagement ring |
 | Memoirering | 0 or 1 | no | 3 | optional additional memoire ring |
 
 The supported product compositions for the migration are:
 
+- one active wedding ring only,
 - wedding pair only,
+- one active wedding ring plus Verlobungsring,
+- one active wedding ring plus Memoirering,
+- one active wedding ring plus Verlobungsring and Memoirering,
 - wedding pair plus Verlobungsring,
 - wedding pair plus Memoirering,
 - wedding pair plus Verlobungsring and Memoirering.
 
-Renderer helper profiles named `engagement-only` and `memoire-only` exist in `src/app/webgl/ring-presentation.ts`, but they are not approved standalone shop compositions for 02B unless Marcel explicitly approves them.
+There is never more than one Verlobungsring and never more than one Memoirering.
+The maximum confirmed ensemble is therefore four rings: Damen-Trauring, Herren-Trauring, Verlobungsring, and Memoirering.
+If only one wedding ring is active, the maximum visible ensemble is three rings.
+
+Renderer helper profiles named `engagement-only` and `memoire-only` exist in `src/app/webgl/ring-presentation.ts`, but they are not approved standalone shop compositions for 02B.
 
 ## Editability
 
@@ -91,6 +99,18 @@ Remove:
 - leaves wedding slots unchanged,
 - removes the optional slot from current cart/product representation,
 - preserves old saved configurations that lack `preset_2` and `preset_3`.
+
+## Initial Ensemble Placement
+
+Until the Studio writes approved view/layout presets, 02B uses a deterministic provisional placement:
+
+- the Damen-Trauring is the primary placement anchor when active,
+- MR and VR stand parallel next to the Damen-Trauring,
+- the provisional clear distance is 4 mm between neighboring ring envelopes,
+- if the Damen-Trauring is inactive, the active Herren-Trauring becomes the temporary anchor,
+- final position, rotation, spacing, and camera fit are later replaced by Studio-maintained AppData `layoutPresets`/`viewPresets`.
+
+This provisional placement is a migration baseline, not the final visual calibration.
 
 ## Save, Load, PDF, Price, WooCommerce
 

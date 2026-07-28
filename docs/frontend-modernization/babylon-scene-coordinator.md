@@ -70,3 +70,15 @@ Current AppData interfaces already allow `viewPresets` and `layoutPresets` for `
 
 Initial position, rotation, distance, and camera fit for additional rings must come from approved AppData presets or a documented fallback.
 If a preset is missing or invalid, the coordinator must use a deterministic fallback and log the unsupported configuration without changing the saved product state.
+
+## Provisional Fallback Layout
+
+Until Studio-authored AppData presets define the final arrangement, the fallback layout is:
+
+- optional rings are parallel to the active wedding-ring anchor,
+- the Damen-Trauring is the anchor when active,
+- the Herren-Trauring is the anchor only when the Damen-Trauring is inactive,
+- Verlobungsring and Memoirering are placed beside that anchor with 4 mm clear distance between neighboring ring envelopes,
+- the maximum ensemble contains four rings; if only one wedding ring is active, the maximum visible ensemble contains three rings.
+
+The fallback is only a functional migration baseline. Studio presets remain the final source for view, spacing, rotation, and camera fit.

@@ -7,10 +7,12 @@ Status: Codex draft for Marcel review.
 | ID | Scenario | Expected model result | Expected 3D/lifecycle result |
 |---|---|---|---|
 | RE-01 | Start with old two-ring preset | slots 0 and 1 active; slots 2 and 3 absent/inactive | one engine, one scene, one render scheduler; wedding pair visible |
+| RE-01A | Start/use only Damen-Trauring | slot 0 active; slot 1 inactive; slots 2 and 3 absent/inactive | single wedding ring visible and centered/fitted |
+| RE-01B | Start/use only Herren-Trauring | slot 1 active; slot 0 inactive; slots 2 and 3 absent/inactive | single wedding ring visible and centered/fitted |
 | RE-02 | Open Verlobungsring editor then cancel | slot 2 unchanged/absent | editor resources disposed; ensemble unchanged |
 | RE-03 | Open Memoirering editor then cancel | slot 3 unchanged/absent | editor resources disposed; ensemble unchanged |
-| RE-04 | Configure Verlobungsring and confirm | slot 2 active and serialized as `preset_2` | ring2 appears in approved ensemble placement |
-| RE-05 | Configure Memoirering and confirm | slot 3 active and serialized as `preset_3` if MR derivation is approved | ring3 appears in approved ensemble placement |
+| RE-04 | Configure Verlobungsring and confirm | slot 2 active and serialized as `preset_2` | ring2 appears parallel beside the Damen-Trauring with provisional 4 mm clear distance, unless Studio preset overrides it |
+| RE-05 | Configure Memoirering and confirm | slot 3 active and serialized as `preset_3` if MR derivation is approved | ring3 appears parallel beside the Damen-Trauring with provisional 4 mm clear distance, unless Studio preset overrides it |
 | RE-06 | Edit confirmed Verlobungsring then cancel | previous slot 2 state preserved | previous ring2 presentation restored |
 | RE-07 | Edit confirmed Memoirering then cancel | previous slot 3 state preserved | previous ring3 presentation restored |
 | RE-08 | Edit confirmed optional ring then confirm | only selected optional slot changes | ensemble returns with updated selected ring only |
@@ -24,6 +26,9 @@ Status: Codex draft for Marcel review.
 | RE-16 | Load preset with invalid optional JSON | slots 0/1 load; invalid optional slot skipped/reported | last valid ensemble remains visible |
 | RE-17 | Save pair plus optional rings | required slots and confirmed optional slots serialized deterministically | screenshot/PDF/Woo contract follows approved scope |
 | RE-18 | Price after confirm/remove | active optional ring included; removed/cancelled draft excluded | no renderer side effect required for price |
+| RE-19 | Confirm MR and VR with full wedding pair | slots 0, 1, 2, and 3 active; no additional optional slots can be added | maximum four-ring ensemble visible |
+| RE-20 | Confirm MR and VR with one active wedding ring | one of slots 0/1 active; slots 2 and 3 active; the other wedding slot inactive | maximum three-ring ensemble visible |
+| RE-21 | Try adding second MR or second VR | existing optional slot is edited/replaced according to UI flow; no duplicate slot is created | ring count does not exceed approved maximum |
 
 ## Manual Viewport Checks For 02C
 

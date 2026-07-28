@@ -10,6 +10,7 @@ The current productive configurator starts with two `RingData` objects:
 - `preset_1`: Herren-Trauring.
 
 Slots `preset_2` and `preset_3` exist in TypeScript/PHP serialization contracts but are not yet a completed user-facing ensemble feature.
+The existing wedding-ring contract allows only one of the two wedding rings to be active, as long as at least one wedding ring remains active.
 
 ## General Contracts
 
@@ -54,6 +55,7 @@ Inner and exterior engraving behavior remains unchanged. The Step 02 engraving/s
 The Verlobungsring uses slot `preset_2`.
 
 - Cardinality: 0 or 1.
+- Placement: provisional 4 mm clear distance parallel beside the Damen-Trauring; if the Damen-Trauring is inactive, beside the Herren-Trauring.
 - Lifecycle: open, edit, confirm, cancel, edit again, remove.
 - Draft isolation: changes do not touch slots 0, 1, or 3 before confirm.
 - Save/load: serialized as `preset_2` only when confirmed and active.
@@ -64,6 +66,7 @@ The Verlobungsring uses slot `preset_2`.
 The Memoirering uses slot `preset_3`.
 
 - Cardinality: 0 or 1.
+- Placement: provisional 4 mm clear distance parallel beside the Damen-Trauring; if the Damen-Trauring is inactive, beside the Herren-Trauring.
 - Lifecycle: open, edit, confirm, cancel, edit again, remove.
 - Draft isolation: changes do not touch slots 0, 1, or 2 before confirm.
 - Save/load: serialized as `preset_3` only when confirmed and active.
@@ -71,6 +74,10 @@ The Memoirering uses slot `preset_3`.
 - PDF/WooCommerce: blocked until Marcel approves optional-ring output behavior.
 
 ## Ensemble Contract
+
+The maximum ensemble is four rings: Damen-Trauring, Herren-Trauring, Verlobungsring, and Memoirering.
+If only one wedding ring is active, the maximum visible ensemble is three rings.
+There is never more than one Verlobungsring and never more than one Memoirering.
 
 The detailed Step 02A ensemble contract is in `docs/frontend-modernization/ring-ensemble-functional-contract.md`.
 The Babylon coordinator contract is in `docs/frontend-modernization/babylon-scene-coordinator.md`.

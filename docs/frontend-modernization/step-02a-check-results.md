@@ -30,4 +30,11 @@ Open decisions before 02B:
 - allowed Memoirering profile/setting/stone rules,
 - optional-ring PDF behavior,
 - optional-ring WooCommerce behavior,
-- whether standalone Verlobungsring/Memoirering compositions are product modes or renderer-only helpers.
+- final Studio-authored layout/view presets for optional rings.
+
+Resolved by Marcel clarification on 2026-07-28:
+
+- There is at most one Memoirering and at most one Verlobungsring.
+- The maximum ensemble is Damen-Trauring, Herren-Trauring, Memoirering, and Verlobungsring.
+- One wedding ring may be inactive; with one active wedding ring the maximum visible ensemble is three rings.
+- Until Studio presets define final views, MR and VR stand parallel beside the Damen-Trauring with 4 mm clear distance. If the Damen-Trauring is inactive, the Herren-Trauring is the temporary anchor.
