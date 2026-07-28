@@ -360,6 +360,22 @@ export class cRing {
     }, 100);
   }
 
+  public requestMaterialOnlyUpdate()
+  {
+    if ((this.flags & eRingFlags.IsComputing) == eRingFlags.IsComputing) {
+      return;
+    }
+
+    if (this.mesh.length === 0 || this.meshData.length === 0) {
+      this.ringData.isDirty = true;
+      return;
+    }
+
+    this.flags |= eRingFlags.InvalidateMaterialOnly;
+    this.flags &= ~eRingFlags.IsValid;
+    this.compute();
+  }
+
   private compute() //
   {
     let that = this;

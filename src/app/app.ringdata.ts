@@ -881,6 +881,12 @@ export class RingData {
     this.isDirty = true;
   }
 
+  static setEngravingPreview(that: RingData, value: string): boolean {
+    if (that._engraving === value) return false;
+    that._engraving = value;
+    return true;
+  }
+
   protected _engravingFont = 0;
   get engravingFont() {
     return this._engravingFont;
@@ -889,6 +895,12 @@ export class RingData {
   set engravingFont(value: number) {
     this._engravingFont = value;
     this.isDirty = true;
+  }
+
+  static setEngravingFontPreview(that: RingData, value: number): boolean {
+    if (that._engravingFont === value) return false;
+    that._engravingFont = value;
+    return true;
   }
 
   protected _exteriorEngraving = cloneExteriorEngravingConfig();
