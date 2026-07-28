@@ -1,8 +1,8 @@
 # Step 01 Baseline Audit
 
-Generated: 2026-07-28T18:38:55.574Z
+Generated: 2026-07-28T13:37:40.930Z
 Branch: refactor/3.0.0-frontend-bootstrap
-Commit: f7086f7067dca4dc71a1e55e95b565f3d0d441a4
+Commit: d58b6df63bb8fa0ac1e8a52efc153d3029f8b937
 Package version: 2.7.10.3
 
 ## Scope
@@ -11,8 +11,8 @@ This is a technical inventory only. It does not approve visual parity, real-devi
 
 ## Totals
 
-- Source files scanned: 72
-- Source bytes scanned: 275152
+- Source files scanned: 71
+- Source bytes scanned: 274469
 - Global style bytes: 8454
 - Component style bytes: 106605
 - HTML/template bytes: 142961
@@ -38,7 +38,7 @@ This is a technical inventory only. It does not approve visual parity, real-devi
 | --- | ---: | ---: |
 | template | 34 | 142647 |
 | component-style | 32 | 106605 |
-| other-style | 2 | 17132 |
+| other-style | 1 | 16449 |
 | global-style | 3 | 8454 |
 | entry-html | 1 | 314 |
 
@@ -46,9 +46,9 @@ This is a technical inventory only. It does not approve visual parity, real-devi
 
 | Target | Path | Exists | Files | Bytes |
 | --- | --- | --- | ---: | ---: |
-| development/production dist root | dist/ringconf-v2.1 | yes | 415 | 49145495 |
-| woocommerce dist root | _shop/woocommerce/OneRingconf/dist | yes | 416 | 49142555 |
-| woocommerce deploy package | .deploy/woocommerce | yes | 12 | 49331907 |
+| development/production dist root | dist/ringconf-v2.1 | yes | 415 | 49144947 |
+| woocommerce dist root | _shop/woocommerce/OneRingconf/dist | yes | 416 | 49142007 |
+| woocommerce deploy package | .deploy/woocommerce | yes | 12 | 49331359 |
 
 ## Reachable Product Areas
 
