@@ -37,7 +37,11 @@ export class RingData {
     this._index = RingData.list.length;
     RingData.list.push(this);
 
-    this.name = (this._index == 0) ? "Damenring" : ((this._index == 1) ? "Herrenring" : "");
+    this.name = (this._index == 0)
+      ? "Damenring"
+      : ((this._index == 1)
+        ? "Herrenring"
+        : ((this._index == 2) ? "Verlobungsring" : ((this._index == 3) ? "Memoirering" : "")));
     RingData.reset(this);
   }
 
@@ -149,19 +153,23 @@ export class RingData {
     let list = RingData.list;
 
     if (!value) {
-      let i = 0;
-
-      if (this._index == 0)
-        i = 1;
-
-      if (list[i].cartActive)
+      if (this._index >= 2) {
         this._cartActive = false;
+      } else {
+        let i = 0;
+
+        if (this._index == 0)
+          i = 1;
+
+        if (list[i]?.cartActive)
+          this._cartActive = false;
+      }
     } else
       this._cartActive = true;
 
-    if (list[0].cartActive && !list[1].cartActive) {
+    if (list[0]?.cartActive && !list[1]?.cartActive) {
       AppComponent.app.state.configMode = 0;
-    } else if (!list[0].cartActive && list[1].cartActive) {
+    } else if (!list[0]?.cartActive && list[1]?.cartActive) {
       AppComponent.app.state.configMode = 1;
     }
 

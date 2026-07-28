@@ -2,6 +2,7 @@ import {Component, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/co
 import {RingData} from "../app.ringdata";
 import {AppComponent, addToCart} from "../app.component";
 import {environment} from "../../environments/environment";
+import {RingPresetSlot} from "../preset-slots";
 
 @Component({
     selector: 'x-footer',
@@ -21,5 +22,17 @@ export class FooterComponent {
 
   addToCart() {
     addToCart();
+  }
+
+  isRingVisible(index: number): boolean {
+    return index < 2 || this.ringData[index]?.cartActive;
+  }
+
+  toggleRing(index: number): void {
+    if (index === RingPresetSlot.Engagement || index === RingPresetSlot.Memoire) {
+      this.app.removeOptionalRing(index);
+      return;
+    }
+    this.ringData[index].cartActive = !this.ringData[index].cartActive;
   }
 }

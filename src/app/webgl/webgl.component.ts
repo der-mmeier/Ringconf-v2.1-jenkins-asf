@@ -25,6 +25,7 @@ import {iMaterial, iStoneColor, iWebGLSettings} from "../app.interfaces";
 import {OBJExport} from "@babylonjs/serializers";
 import {Preload} from "../app.preload";
 import {RingData} from "../app.ringdata";
+import {RingPresetSlot} from "../preset-slots";
 import {environment} from "../../environments/environment";
 import {initCamera, USE_ORTHO_CAMERA, zoomExtends} from "./camera";
 import {cRing} from "./cRing";
@@ -87,6 +88,7 @@ export class WebglComponent implements OnDestroy {
   private orientationListener: (() => void) | null = null;
   private engineInstanceId = 0;
   private sceneInstanceId = 0;
+  private ringEditorSlot: RingPresetSlot | null = null;
   ringViewService: RingViewService | null = null;
 
   renderCount = 0;
@@ -920,6 +922,23 @@ export class WebglComponent implements OnDestroy {
     void this.ringViewService?.resetPresentation();
   }
 
+  setRingEditorMode(slot: RingPresetSlot | null): void {
+    this.ringEditorSlot = slot;
+    this.applyRingEditorVisibility();
+    this.ringViewService?.refreshNaturalSceneState();
+    this.resizeViewport(3);
+  }
+
+  private applyRingEditorVisibility(): void {
+    cRing.list.forEach(ring => {
+      if (!ring.pivot) return;
+      const visible = this.ringEditorSlot === null
+        ? ring.ringData.cartActive
+        : ring.ringData.index === this.ringEditorSlot;
+      ring.pivot.setEnabled(visible);
+    });
+  }
+
   scheduleResize(forceFrames: number = 2) {
     if (this.resizeAnimationFrameId) {
       window.cancelAnimationFrame(this.resizeAnimationFrameId);
@@ -973,6 +992,8 @@ export class WebglComponent implements OnDestroy {
       if (e.cartActive) t.push(true);
       else t.push(false);
     })
+
+    this.applyRingEditorVisibility();
 
     // if (AppComponent.app.state.test25) //
     if (!this.ringViewService?.hasPresentationOverride())

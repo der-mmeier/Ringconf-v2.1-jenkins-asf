@@ -33,7 +33,9 @@ import {navigation, setNavigationHash, setNavigationLayoutMode} from "./menu/men
 import {
   cloneLoadedPresetSlots,
   createPresetSaveCacheItem,
+  getPresetSlotDefinition,
   OPTIONAL_PRESET_SLOTS,
+  RingPresetSlot,
   serializeOptionalPresetSlots
 } from "./preset-slots";
 import {CalibrationRuntimeProfile} from "./calibration/calibration-runtime.models";
@@ -44,6 +46,13 @@ interface ReleaseMetadata {
   shortSha: string;
   buildTime?: string;
   createdAt?: string;
+}
+
+interface EnsembleEditorState {
+  open: boolean;
+  slot: RingPresetSlot.Engagement | RingPresetSlot.Memoire | null;
+  wasActive: boolean;
+  snapshot: string | null;
 }
 
 @Component({
@@ -57,6 +66,8 @@ interface ReleaseMetadata {
 
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   static app: AppComponent;
+  RingData = RingData;
+  navigation = navigation;
 
   state = {
     build: packageInfo.version,
@@ -81,6 +92,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     preset_id: "",
     browsertab_id: "",
     calibrationProfile: null as CalibrationRuntimeProfile | null,
+    ensembleEditor: {
+      open: false,
+      slot: null,
+      wasActive: false,
+      snapshot: null,
+    } as EnsembleEditorState,
   };
 
   log = [] as string[];
@@ -2427,8 +2444,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.state.diamond = this.state.urlParams["diamond"] !== undefined && this.state.urlParams["diamond"] !== "0";
     this.state.freeStones = this.state.urlParams["freeStones"] !== undefined && this.state.urlParams["freeStones"] !== "0";
 
-    new RingData();
-    new RingData();
+    this.ensureRingSlots();
   }
 
   ngAfterViewInit(): void {
@@ -2482,6 +2498,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setConfigMode(mode: number) {
+    if (mode >= 2) {
+      this.state.configMode = mode;
+      return;
+    }
+
     if (mode == 0) {
       if (!RingData.list[0].cartActive)
         mode = 1;
@@ -2493,6 +2514,143 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.state.configMode = mode;
+  }
+
+  private ensureRingSlots(): void {
+    while (RingData.list.length < 4) {
+      new RingData();
+    }
+
+    for (const slot of OPTIONAL_PRESET_SLOTS) {
+      RingData.list[slot].cartActive = false;
+    }
+  }
+
+  getOptionalRingSlots(): RingPresetSlot[] {
+    return [RingPresetSlot.Engagement, RingPresetSlot.Memoire];
+  }
+
+  getRingSlotLabel(slot: RingPresetSlot): string {
+    return getPresetSlotDefinition(slot).label;
+  }
+
+  isRingEditorOpen(): boolean {
+    return this.state.ensembleEditor.open;
+  }
+
+  getActiveEditorSlot(): number {
+    return this.state.ensembleEditor.slot ?? RingPresetSlot.Engagement;
+  }
+
+  getActiveEditorTitle(): string {
+    const slot = this.state.ensembleEditor.slot;
+    return slot === null ? "Zusatzring" : this.getRingSlotLabel(slot);
+  }
+
+  hasActiveOptionalRings(): boolean {
+    return OPTIONAL_PRESET_SLOTS.some(slot => RingData.list[slot]?.cartActive);
+  }
+
+  openRingDetails(): void {
+    this.state.toolsMenu = false;
+    if (this.hasActiveOptionalRings()) {
+      Log("error", "Details fuer Zusatzringe sind in Step 02B noch nicht freigegeben.");
+      return;
+    }
+    this.state.ringDetails = true;
+  }
+
+  beginAddOptionalRing(slot: RingPresetSlot): void {
+    if (!this.isOptionalRingSlot(slot)) return;
+    this.openRingEditor(slot);
+  }
+
+  beginEditOptionalRing(slot: RingPresetSlot): void {
+    if (!this.isOptionalRingSlot(slot)) return;
+    if (!RingData.list[slot]?.cartActive) return;
+    this.openRingEditor(slot);
+  }
+
+  setEditorNavigationHash(hash: string): void {
+    setNavigationHash(hash, false);
+  }
+
+  confirmRingEditor(): void {
+    const slot = this.state.ensembleEditor.slot;
+    if (slot === null) return;
+
+    RingData.list[slot].cartActive = true;
+    RingData.list[slot].isDirty = true;
+    this.closeRingEditor(false);
+  }
+
+  cancelRingEditor(): void {
+    const editor = this.state.ensembleEditor;
+    const slot = editor.slot;
+    if (slot === null) return;
+
+    if (editor.wasActive && editor.snapshot) {
+      RingData.list[slot].clone(JSON.parse(editor.snapshot));
+      RingData.list[slot].cartActive = true;
+    } else {
+      RingData.reset(RingData.list[slot]);
+      RingData.list[slot].cartActive = false;
+    }
+    RingData.list[slot].isDirty = true;
+    this.closeRingEditor(true);
+  }
+
+  removeOptionalRing(slot: RingPresetSlot): void {
+    if (slot !== RingPresetSlot.Engagement && slot !== RingPresetSlot.Memoire) return;
+    RingData.reset(RingData.list[slot]);
+    RingData.list[slot].cartActive = false;
+    RingData.list[slot].isDirty = true;
+    this.requestWebglEditorMode(null);
+    this.requestAdaptiveWebglResize();
+  }
+
+  private openRingEditor(slot: RingPresetSlot.Engagement | RingPresetSlot.Memoire): void {
+    const ring = RingData.list[slot];
+    this.state.ensembleEditor = {
+      open: true,
+      slot,
+      wasActive: ring.cartActive,
+      snapshot: ring.cartActive ? JSON.stringify(ring) : null,
+    };
+    ring.cartActive = true;
+    ring.isDirty = true;
+    this.state.configMode = slot;
+    if (!navigation.currentHash || navigation.currentHash === "more") {
+      setNavigationHash("masse", false);
+    }
+    this.requestWebglEditorMode(slot);
+    this.requestAdaptiveWebglResize();
+  }
+
+  private isOptionalRingSlot(slot: RingPresetSlot): slot is RingPresetSlot.Engagement | RingPresetSlot.Memoire {
+    return slot === RingPresetSlot.Engagement || slot === RingPresetSlot.Memoire;
+  }
+
+  private closeRingEditor(cancelled: boolean): void {
+    this.state.ensembleEditor = {
+      open: false,
+      slot: null,
+      wasActive: false,
+      snapshot: null,
+    };
+    this.state.configMode = RingData.list[0]?.cartActive ? 0 : 1;
+    this.requestWebglEditorMode(null);
+    this.requestAdaptiveWebglResize();
+    if (cancelled) {
+      this.changeDetector.detectChanges();
+    }
+  }
+
+  private requestWebglEditorMode(slot: RingPresetSlot | null): void {
+    const webgl = (window as any).__oneRingconfWebgl;
+    if (webgl && typeof webgl.setRingEditorMode === "function") {
+      webgl.setRingEditorMode(slot);
+    }
   }
 
   isConfiguratorPanelOpen(): boolean {
@@ -2906,6 +3064,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   async createPdf() {
     if (RingData.list.length < 2) return;
+    if (this.hasActiveOptionalRings()) {
+      Log("error", "PDF fuer Zusatzringe ist in Step 02B noch nicht freigegeben.");
+      return;
+    }
 
     try {
       await dbSavePreset();
@@ -3513,6 +3675,11 @@ export async function dbGetEnvironmentPresetList() {
 }
 
 export async function addToCart() {
+  if (AppComponent.app.hasActiveOptionalRings()) {
+    Log("error", "Warenkorb fuer Zusatzringe ist in Step 02B noch nicht freigegeben.");
+    return;
+  }
+
   await dbSavePreset(true);
 
   if (environment.isWooCommerce) {

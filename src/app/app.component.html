@@ -28,6 +28,22 @@
   </aside>
 
   <section class="configurator-actions" aria-label="Konfigurator-Aktionen">
+    <div class="ring-ensemble-actions" aria-label="Zusatzringe">
+      @for (slot of getOptionalRingSlots(); track slot) {
+        @if (RingData.list[slot].cartActive) {
+          <button type="button" (mousedown)="beginEditOptionalRing(slot)">
+            {{getRingSlotLabel(slot)}} bearbeiten
+          </button>
+          <button type="button" (mousedown)="removeOptionalRing(slot)">
+            {{getRingSlotLabel(slot)}} entfernen
+          </button>
+        } @else {
+          <button type="button" (mousedown)="beginAddOptionalRing(slot)">
+            {{getRingSlotLabel(slot)}} hinzufuegen
+          </button>
+        }
+      }
+    </div>
     <x-tools mode="normal"></x-tools>
   </section>
 </div>
@@ -82,6 +98,50 @@
   <div class="waitOverlay noAnimation alignTop percent">
     <x-ring-details></x-ring-details>
   </div>
+}
+
+@if (isRingEditorOpen()) {
+  <section class="ring-editor-overlay" role="dialog" aria-modal="true" [attr.aria-label]="getActiveEditorTitle() + ' bearbeiten'">
+    <header class="ring-editor-header">
+      <div>
+        <span>Zusatzring</span>
+        <strong>{{getActiveEditorTitle()}}</strong>
+      </div>
+      <div class="ring-editor-commands">
+        <button type="button" (mousedown)="cancelRingEditor()">Abbrechen</button>
+        <button type="button" (mousedown)="confirmRingEditor()">Uebernehmen</button>
+      </div>
+    </header>
+
+    <main class="ring-editor-body">
+      <div class="ring-editor-preview" aria-hidden="true"></div>
+      <div class="ring-editor-config">
+        <nav class="ring-editor-tabs" aria-label="Editor-Bereiche">
+          <button type="button" [class.active]="navigation.currentHash=='profil'" (mousedown)="setEditorNavigationHash('profil')">Profil</button>
+          <button type="button" [class.active]="navigation.currentHash=='masse'" (mousedown)="setEditorNavigationHash('masse')">Masse</button>
+          <button type="button" [class.active]="navigation.currentHash=='material'" (mousedown)="setEditorNavigationHash('material')">Material</button>
+          <button type="button" [class.active]="navigation.currentHash=='steinbesatz'" (mousedown)="setEditorNavigationHash('steinbesatz')">Steinbesatz</button>
+          <button type="button" [class.active]="navigation.currentHash=='gravur'" (mousedown)="setEditorNavigationHash('gravur')">Gravur</button>
+        </nav>
+
+        @if (navigation.currentHash=='profil') {
+          <x-config-profile></x-config-profile>
+        }
+        @if (navigation.currentHash=='masse') {
+          <x-config-dimension [ringId]="getActiveEditorSlot()"></x-config-dimension>
+        }
+        @if (navigation.currentHash=='material') {
+          <x-config-material [ringId]="getActiveEditorSlot()"></x-config-material>
+        }
+        @if (navigation.currentHash=='steinbesatz') {
+          <x-config-stone [ringId]="getActiveEditorSlot()"></x-config-stone>
+        }
+        @if (navigation.currentHash=='gravur') {
+          <x-config-engraving [ringId]="getActiveEditorSlot()"></x-config-engraving>
+        }
+      </div>
+    </main>
+  </section>
 }
 
 <x-local-storage></x-local-storage>
