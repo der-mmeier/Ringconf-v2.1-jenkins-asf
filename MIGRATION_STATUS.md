@@ -7,10 +7,10 @@ Erlaubte Statuswerte: `BLOCKED`, `READY`, `IN_PROGRESS`, `CODEX_DONE`, `MARCEL_R
 | Step | Titel | Owner | Ergebnis | Gate | Status | Commit/PR | Notizen |
 |---:|---|---|---|---|---|---|---|
 | 00 | Governance installieren | Codex | AGENTS/docs/status im Repo; keine Produktivlogik | Marcel bestätigt Branch/Backup | DONE |  | Gate 00 von Marcel am 2026-07-28 bestätigt |
-| 01 | Baseline inventarisieren | Codex | CSS-, DOM-, Template-, Bundle- und Abhängigkeitsbericht | Marcel prüft Vollständigkeit | MARCEL_REVIEW |  | Codex Step 01 abgeschlossen; Baseline-Audit und Checkresultate erstellt |
-| 02 | Funktions- und Bildbaseline einfrieren | Codex + Marcel | Funktionsvertrag, Screenshots, Testkonfigurationen | Marcel signiert Baseline | BLOCKED |  |  |
-| 03 | Bootstrap-Abhängigkeiten und Importstrategie | Codex | Bootstrap 5.3.x; ng-bootstrap nur vorbereitet | Builds grün | BLOCKED |  |  |
-| 04 | Production-/Development-Style-Entrypoints | Codex | saubere Buildkanäle, Debug-CSS nur Development | Artifact-Exclusion geprüft | BLOCKED |  |  |
+| 01 | Baseline inventarisieren | Codex | CSS-, DOM-, Template-, Bundle- und Abhängigkeitsbericht | Marcel prüft Vollständigkeit | DONE |  | Gate 01 von Marcel vor Step 02 bestätigt |
+| 02 | Funktions- und Bildbaseline einfrieren | Codex + Marcel | Funktionsvertrag, Screenshots, Testkonfigurationen | Marcel signiert Baseline | DONE |  | Gate 02 von Marcel am 2026-07-28 nach Hotfix `f7086f7` bestätigt |
+| 03 | Bootstrap-Abhängigkeiten und Importstrategie | Codex | Bootstrap 5.3.x; ng-bootstrap nur vorbereitet | Builds grün | DONE |  | Bootstrap 5.3.8 installiert; ng-bootstrap nicht installiert; Checks grün mit bekannten Warnungen |
+| 04 | Production-/Development-Style-Entrypoints | Codex | saubere Buildkanäle, Debug-CSS nur Development | Artifact-Exclusion geprüft | READY |  | Nächster erlaubter Step nach Step 03 |
 | 05 | Design Tokens und Branding-Vertrag | Codex + Marcel | CSS Custom Properties, Bootstrap Mapping | Marcel genehmigt visuelle Basis | BLOCKED |  |  |
 | 06 | Guardrails, Stylelint und Audit-CI | Codex | messbare Regeln, schrumpfende Legacy-Allowlist | Keine neue Altlast | BLOCKED |  |  |
 | 07 | Neue responsive Configurator Shell | Codex | mobile-first Shell, Container Queries | Marcel prüft Grundlayout | BLOCKED |  |  |

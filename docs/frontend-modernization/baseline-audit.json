@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-28T13:37:40.930Z",
+  "generatedAt": "2026-07-28T18:38:55.574Z",
   "git": {
     "branch": "refactor/3.0.0-frontend-bootstrap",
-    "commit": "d58b6df63bb8fa0ac1e8a52efc153d3029f8b937"
+    "commit": "f7086f7067dca4dc71a1e55e95b565f3d0d441a4"
   },
   "project": {
     "packageName": "ringconf-v2.1",
@@ -54,6 +54,7 @@
       "@babylonjs/loaders": "9.15.0",
       "@babylonjs/materials": "9.15.0",
       "@babylonjs/serializers": "9.15.0",
+      "bootstrap": "^5.3.8",
       "pepjs": "^0.5.3",
       "rxjs": "^7.8.2",
       "tslib": "^2.8.1",
@@ -89,8 +90,8 @@
     "wooCommerceOutputPath": "_shop/woocommerce/OneRingconf/dist"
   },
   "totals": {
-    "files": 71,
-    "bytes": 274469,
+    "files": 72,
+    "bytes": 275152,
     "globalStyleBytes": 8454,
     "componentStyleBytes": 106605,
     "htmlBytes": 142961,
@@ -119,8 +120,8 @@
         "bytes": 106605
       },
       "other-style": {
-        "files": 1,
-        "bytes": 16449
+        "files": 2,
+        "bytes": 17132
       },
       "global-style": {
         "files": 3,
@@ -165,7 +166,7 @@
       "path": "dist/ringconf-v2.1",
       "exists": true,
       "files": 415,
-      "bytes": 49144947,
+      "bytes": 49145495,
       "byExtension": {
         ".txt": 45024,
         ".svg": 1521024,
@@ -180,7 +181,7 @@
         ".json": 42311,
         ".obj": 177372,
         ".php": 3230,
-        ".js": 7639245,
+        ".js": 7639793,
         ".ico": 948,
         ".html": 699,
         ".css": 3687
@@ -191,8 +192,8 @@
           "bytes": 12747801
         },
         {
-          "file": "dist/ringconf-v2.1/browser/main-6TCYCYSE.js",
-          "bytes": 7464396
+          "file": "dist/ringconf-v2.1/browser/main-HOFYGBWQ.js",
+          "bytes": 7464944
         },
         {
           "file": "dist/ringconf-v2.1/browser/assets/img3d/3DLABbg_UV_Map_Checker_01_4096x4096.jpg",
@@ -273,11 +274,11 @@
       "path": "_shop/woocommerce/OneRingconf/dist",
       "exists": true,
       "files": 416,
-      "bytes": 49142007,
+      "bytes": 49142555,
       "byExtension": {
         ".txt": 45024,
         ".json": 42577,
-        ".js": 7639269,
+        ".js": 7639817,
         ".svg": 1521024,
         ".md": 320,
         ".ttf": 3824792,
@@ -298,8 +299,8 @@
           "bytes": 12747801
         },
         {
-          "file": "_shop/woocommerce/OneRingconf/dist/browser/main-Y5VMTLCD.js",
-          "bytes": 7464357
+          "file": "_shop/woocommerce/OneRingconf/dist/browser/main-3W2JDJYD.js",
+          "bytes": 7464905
         },
         {
           "file": "_shop/woocommerce/OneRingconf/dist/browser/assets/img3d/3DLABbg_UV_Map_Checker_01_4096x4096.jpg",
@@ -380,17 +381,17 @@
       "path": ".deploy/woocommerce",
       "exists": true,
       "files": 12,
-      "bytes": 49331359,
+      "bytes": 49331907,
       "byExtension": {
         ".php": 47877,
         ".js": 1959,
         ".txt": 779,
-        ".zip": 49280744
+        ".zip": 49281292
       },
       "largestFiles": [
         {
           "file": ".deploy/woocommerce/asf-ringkonfigurator-2.7.10.3.zip",
-          "bytes": 49280744
+          "bytes": 49281292
         },
         {
           "file": ".deploy/woocommerce/asf-ringkonfigurator/includes/class-asf-ringconf-database.php",
@@ -2510,6 +2511,30 @@
         "classLike": 2,
         "element": 0,
         "selector": ".mobile-option-strip::-webkit-scrollbar"
+      },
+      "widthQueries": []
+    },
+    {
+      "file": "src/styles/bootstrap-foundation.scss",
+      "kind": "other-style",
+      "extension": ".scss",
+      "bytes": 683,
+      "lines": 19,
+      "important": 0,
+      "ngDeep": 0,
+      "idSelectors": 0,
+      "mediaQueries": 0,
+      "containerQueries": 0,
+      "customWidthQueries": 0,
+      "legacyFlexMixins": 0,
+      "inlineStyles": 0,
+      "boundStyles": 0,
+      "maxSassBlockDepth": 0,
+      "maxSelectorSpecificity": {
+        "id": 0,
+        "classLike": 0,
+        "element": 0,
+        "selector": ""
       },
       "widthQueries": []
     }
