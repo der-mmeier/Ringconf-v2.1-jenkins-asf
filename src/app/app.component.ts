@@ -39,6 +39,12 @@ import {
   serializeOptionalPresetSlots
 } from "./preset-slots";
 import {CalibrationRuntimeProfile} from "./calibration/calibration-runtime.models";
+import {
+  applyMemoireRingDefaults,
+  applyMemoireRingDimensions,
+  isMemoireRingProfile,
+  MEMOIRE_RING_ALLOWED_PROFILES
+} from "./memoire-ring-rules";
 import {validateCalibrationRuntimeProfile} from "./calibration/calibration-runtime";
 
 interface ReleaseMetadata {
@@ -2547,6 +2553,30 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return slot === null ? "Zusatzring" : this.getRingSlotLabel(slot);
   }
 
+  isMemoireRingEditorOpen(ringId: number | null = null): boolean {
+    const open = this.state.ensembleEditor.open
+      && this.state.ensembleEditor.slot === RingPresetSlot.Memoire;
+    return ringId === null ? open : open && ringId === RingPresetSlot.Memoire;
+  }
+
+  getMemoireRingProfileNames(): readonly string[] {
+    return MEMOIRE_RING_ALLOWED_PROFILES;
+  }
+
+  isMemoireRingProfile(profileName: string): boolean {
+    return isMemoireRingProfile(profileName);
+  }
+
+  applyMemoireRingRules(): boolean {
+    const ring = RingData.list[RingPresetSlot.Memoire];
+    const result = applyMemoireRingDimensions(ring, this.data);
+    if (!result.valid) {
+      Log("error", result.reason ?? "Memoirering-Masse konnten nicht abgeleitet werden.");
+      return false;
+    }
+    return true;
+  }
+
   hasActiveOptionalRings(): boolean {
     return OPTIONAL_PRESET_SLOTS.some(slot => RingData.list[slot]?.cartActive);
   }
@@ -2578,6 +2608,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   confirmRingEditor(): void {
     const slot = this.state.ensembleEditor.slot;
     if (slot === null) return;
+
+    if (slot === RingPresetSlot.Memoire && !this.applyMemoireRingRules()) return;
 
     RingData.list[slot].cartActive = true;
     RingData.list[slot].isDirty = true;
@@ -2617,10 +2649,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       wasActive: ring.cartActive,
       snapshot: ring.cartActive ? JSON.stringify(ring) : null,
     };
+    if (slot === RingPresetSlot.Memoire) {
+      const result = applyMemoireRingDefaults(ring, this.data);
+      if (!result.valid) {
+        Log("error", result.reason ?? "Memoirering-Masse konnten nicht abgeleitet werden.");
+      }
+    }
     ring.cartActive = true;
     ring.isDirty = true;
     this.state.configMode = slot;
-    if (!navigation.currentHash || navigation.currentHash === "more") {
+    if (slot === RingPresetSlot.Memoire) {
+      setNavigationHash("steinbesatz", false);
+    } else if (!navigation.currentHash || navigation.currentHash === "more") {
       setNavigationHash("masse", false);
     }
     this.requestWebglEditorMode(slot);

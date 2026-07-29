@@ -9,7 +9,7 @@
 }
 
 <div class="mode-wrapper">
-  @for (item of items; track trackByFn($index, item)) {
+  @for (item of getStoneModeItems(); track trackByFn($index, item)) {
     <x-image-card
       [class.active]="isActive_stoneMode(item)"
       [class.disabled]="isDisabled_stoneMode(item)"

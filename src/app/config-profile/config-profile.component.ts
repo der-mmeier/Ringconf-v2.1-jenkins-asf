@@ -2,6 +2,7 @@ import {Component, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/co
 import {AppComponent} from "../app.component";
 import {RingData} from "../app.ringdata";
 import {environment} from "../../environments/environment";
+import {iProfile} from "../app.interfaces";
 
 @Component({
     selector: 'x-config-profile',
@@ -19,6 +20,13 @@ export class ConfigProfileComponent
 
   setProfile(profileName: string)
   {
+    if (this.app.isMemoireRingEditorOpen()) {
+      if (!this.app.isMemoireRingProfile(profileName)) return;
+      this.ringData[3].profileName = profileName;
+      this.app.applyMemoireRingRules();
+      return;
+    }
+
     if (this.app.state.configMode >= 0 && this.app.state.configMode < this.ringData.length && this.app.state.configMode !== 2)
       this.ringData[this.app.state.configMode].profileName = profileName;
     else if (this.app.state.configMode == 2 && this.app.isRingEditorOpen())
@@ -78,6 +86,12 @@ export class ConfigProfileComponent
     }
 
     return result;
+  }
+
+  getProfiles(): iProfile[] {
+    if (!this.app.isMemoireRingEditorOpen()) return this.app.data.profile;
+    const allowedProfiles = this.app.getMemoireRingProfileNames();
+    return this.app.data.profile.filter(profile => allowedProfiles.includes(profile.name as any));
   }
 
   trackByFn(index:number, item:any) {

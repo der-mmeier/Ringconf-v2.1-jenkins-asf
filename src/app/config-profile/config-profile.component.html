@@ -24,7 +24,7 @@
 }
 
 <div class="contentWrapper">
-  @for (prf of app.data.profile; track trackByFn($index, prf)) {
+  @for (prf of getProfiles(); track trackByFn($index, prf)) {
     <x-image-card (mousedown)="setProfile(prf.name)" title="{{prf.name}}"
       [image]="isProfileSelected(prf.name) ? env.assetFolderLocation+'/assets/imgui/'+(prf.name | lowercase) +'-fill.svg' : env.assetFolderLocation+'/assets/imgui/'+(prf.name | lowercase)+'-contour.svg'"
       [class.active]="isProfileSelected(prf.name)"
