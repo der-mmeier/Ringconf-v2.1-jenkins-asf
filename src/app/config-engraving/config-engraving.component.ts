@@ -172,7 +172,12 @@ export class ConfigEngravingComponent implements OnDestroy
     return isEngravingOfferVisible(this.app.data, "inner-text");
   }
 
+  isMemoireRingEditor(): boolean {
+    return this.app.isMemoireRingEditorOpen(this.ringId);
+  }
+
   isAnyExteriorVisible(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     return this.exteriorTypes.some(type => this.isExteriorTypeVisible(type.id));
   }
 
@@ -181,6 +186,7 @@ export class ConfigEngravingComponent implements OnDestroy
   }
 
   isExteriorTypeVisible(type: ExteriorEngravingType): boolean {
+    if (this.isMemoireRingEditor()) return false;
     const offerId = exteriorTypeToOfferId(type);
     return offerId ? isEngravingOfferVisible(this.app.data, offerId) : false;
   }

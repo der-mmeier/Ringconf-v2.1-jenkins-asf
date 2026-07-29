@@ -33,7 +33,13 @@ import {
 } from "../stone-taxonomy";
 import {resolveStonePreviewAsset, stonePreviewAlt, usesFallbackStonePreview} from "../stone-preview-assets";
 import {Log} from "../logger/logger.component";
-import {getMemoireStoneModeItems, isMemoireRingStoneMode} from "../memoire-ring-rules";
+import {
+  getMemoireRingCountOptions,
+  getMemoireRingStoneCutOptions,
+  getMemoireRingStoneSizeOptions,
+  getMemoireStoneModeItems,
+  isMemoireRingStoneMode
+} from "../memoire-ring-rules";
 
 @Component({
     selector: 'x-config-stone',
@@ -107,6 +113,10 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
     return cRing.curStoneGroup;
   }
 
+  isMemoireRingEditor(): boolean {
+    return this.app.isMemoireRingEditorOpen(this.ringId);
+  }
+
   // => Mode ===========================================================================================================
   isActive_stoneMode(item: iStoneMode) {
     let result = null;
@@ -130,7 +140,7 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   getStoneModeItems(): iStoneMode[] {
-    return this.app.isMemoireRingEditorOpen(this.ringId)
+    return this.isMemoireRingEditor()
       ? getMemoireStoneModeItems(this.items)
       : this.items;
   }
@@ -181,9 +191,9 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
 
   selectStoneMode(item: iStoneMode) {
     if (item.items) {
-      this.items = this.app.isMemoireRingEditorOpen(this.ringId) ? getMemoireStoneModeItems(item.items) : item.items;
+      this.items = this.isMemoireRingEditor() ? getMemoireStoneModeItems(item.items) : item.items;
     } else if (item.mode != undefined) {
-      if (this.app.isMemoireRingEditorOpen(this.ringId) && !isMemoireRingStoneMode(item.mode)) return;
+      if (this.isMemoireRingEditor() && !isMemoireRingStoneMode(item.mode)) return;
       if (item.mode !== 0 && this.ringData[this.ringId].hasExteriorEngraving) {
         const ok = window.confirm("Außengravur und Steinbesatz sind auf demselben Ring nicht kombinierbar. Außengravur entfernen und Steinbesatz wählen?");
         if (!ok) return;
@@ -200,7 +210,7 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   closeStoneMode() {
-    this.items = this.app.isMemoireRingEditorOpen(this.ringId)
+    this.items = this.isMemoireRingEditor()
       ? getMemoireStoneModeItems(this.app.data.stoneMode)
       : this.app.data.stoneMode;
   }
@@ -270,13 +280,22 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
     this.stoneMaterialTypeOptions = getAllowedStoneTypes(this.app.data, context);
     this.selectedStoneMaterialType = getStoneTypes(this.app.data).find(item => item.id === selection.stoneType) ?? null;
     this.stoneCutOptions = getAllowedStoneCuts(this.app.data, selection.stoneType, context);
-    this.selectedStoneCut = findStoneCut(this.app.data, selection.stoneCut);
+    if (this.isMemoireRingEditor()) {
+      this.stoneCutOptions = getMemoireRingStoneCutOptions(this.stoneCutOptions);
+    }
+    this.selectedStoneCut = this.stoneCutOptions.find(item => item.id === selection.stoneCut)
+      ?? findStoneCut(this.app.data, selection.stoneCut)
+      ?? this.stoneCutOptions[0]
+      ?? null;
 
     const cut = this.selectedStoneCut;
     const allowedSizes = getAllowedStoneSizes(this.app.data, selection.stoneType, selection.stoneCut, context);
     this.stoneSizeOptions = cut
       ? cut.size.filter(size => !allowedSizes.length || allowedSizes.includes(size.size))
       : [];
+    if (this.isMemoireRingEditor()) {
+      this.stoneSizeOptions = getMemoireRingStoneSizeOptions(stoneGroup.mode, this.stoneSizeOptions);
+    }
     this.selectedStoneSize = this.stoneSizeOptions.find(size => size.size === stoneGroup.size) ?? null;
 
     this.stoneQualityOptions = getAllowedStoneQualities(this.app.data, selection.stoneType, selection.stoneCut, selection.stoneSize, context);
@@ -440,6 +459,7 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
 
   // => Distribution ===================================================================================================
   isVisible_distribution() {
+    if (this.isMemoireRingEditor()) return false;
     let stoneGroup = this.ringData[this.ringId].stone[cRing.curStoneGroup];
     let notAllowedModes = [20, 31, 42,43,44, 45];
     return notAllowedModes.indexOf(stoneGroup.mode) == -1;
@@ -470,6 +490,7 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   getTitle_stoneCount(): string {
+    if (this.isMemoireRingEditor()) return "Anzahl pro Reihe";
 
     let result = this.hasRows() ? 'Anzahl pro Reihe' : 'Anzahl';
 
@@ -482,6 +503,10 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
 
   getValue_stoneCount() {
     return this.ringData[this.ringId].stone[cRing.curStoneGroup].count;
+  }
+
+  getOptions_stoneCount(): number[] {
+    return this.isMemoireRingEditor() ? getMemoireRingCountOptions() : this.stoneCount;
   }
 
   onValueFormat_stoneCount(item: number) {
@@ -498,6 +523,10 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   onValueHidden_stoneCount(that: ConfigStoneComponent, value: number) {
+    if (that.isMemoireRingEditor()) {
+      return getMemoireRingCountOptions().indexOf(value) === -1;
+    }
+
     let ringData = that.ringData[that.ringId];
     let stoneGroup = ringData.stone[cRing.curStoneGroup];
 
@@ -550,11 +579,13 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   onSelect_stoneRows(item: number) {
+    if (this.isMemoireRingEditor()) item = 1;
     RingData.setStoneRows(this.ringData[this.ringId], cRing.curStoneGroup, item);
     this.applyMemoireRules();
   }
 
   hasRows(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     let stoneGroup = this.ringData[this.ringId].stone[cRing.curStoneGroup];
     return stoneGroup.mode === 20;
   }
@@ -563,6 +594,7 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
 
   // => Position =======================================================================================================
   isVisible_stonePosition() {
+    if (this.isMemoireRingEditor()) return false;
     let stoneMode = this.ringData[this.ringId].stone[cRing.curStoneGroup].mode;
     return stoneMode < 40 && stoneMode != 31 && stoneMode != 35 && stoneMode != 36;
   }
@@ -648,8 +680,9 @@ export class ConfigStoneComponent implements OnInit, DoCheck {
   }
 
   private applyMemoireRules(): void {
-    if (this.app.isMemoireRingEditorOpen(this.ringId)) {
+    if (this.isMemoireRingEditor()) {
       this.app.applyMemoireRingRules();
+      this.refreshStoneOptions(true);
     }
   }
 }

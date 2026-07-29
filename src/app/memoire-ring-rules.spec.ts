@@ -1,5 +1,7 @@
 import {
   applyMemoireRingDimensions,
+  getMemoireRingCountOptions,
+  getMemoireRingStoneSizeOptions,
   getMemoireStoneModeItems,
   isMemoireRingProfile,
   isMemoireRingStoneMode,
@@ -31,7 +33,14 @@ describe("memoire ring rules", () => {
         obj: "",
         allowedStoneMode: [20, 30, 44],
         sizeDepthFactor: 0.62,
-        size: [{size: 1900, carat: 0.03, minRingWidth: 2500, minRingHeight: 1400, priceFactor: 1, surcharge: 0, price: []}],
+        size: [
+          {size: 1000, carat: 0.005, minRingWidth: 2000, minRingHeight: 1200, priceFactor: 1, surcharge: 0, price: []},
+          {size: 1300, carat: 0.01, minRingWidth: 2200, minRingHeight: 1200, priceFactor: 1, surcharge: 0, price: []},
+          {size: 1500, carat: 0.02, minRingWidth: 2300, minRingHeight: 1300, priceFactor: 1, surcharge: 0, price: []},
+          {size: 1900, carat: 0.03, minRingWidth: 2500, minRingHeight: 1400, priceFactor: 1, surcharge: 0, price: []},
+          {size: 2400, carat: 0.05, minRingWidth: 2800, minRingHeight: 1600, priceFactor: 1, surcharge: 0, price: []},
+          {size: 3000, carat: 0.08, minRingWidth: 3200, minRingHeight: 1800, priceFactor: 1, surcharge: 0, price: []},
+        ],
       },
     ],
   };
@@ -44,8 +53,19 @@ describe("memoire ring rules", () => {
   });
 
   it("filters the stone mode tree to the approved Memoirering modes", () => {
-    expect(getMemoireStoneModeItems(data.stoneMode).map(item => item.mode ?? item.name)).toEqual([20, 30, "Seitlich"]);
-    expect(getMemoireStoneModeItems(data.stoneMode)[2].items?.map(item => item.mode)).toEqual([44]);
+    const items = getMemoireStoneModeItems(data.stoneMode);
+
+    expect(items.map(item => item.mode)).toEqual([20, 30, 44]);
+    expect(items.map(item => item.name)).toEqual(["Verschnitt", "Kanal", "Krabben"]);
+    expect(items[2].img).toBe("icon-stone-krabben.svg");
+  });
+
+  it("limits Memoirering stone sizes and count presets", () => {
+    const sizes = data.stoneType[0].size;
+
+    expect(getMemoireRingStoneSizeOptions(20, sizes).map((item: any) => item.carat)).toEqual([0.005, 0.01, 0.02, 0.03, 0.05]);
+    expect(getMemoireRingStoneSizeOptions(44, sizes).map((item: any) => item.carat)).toEqual([0.01, 0.02, 0.03, 0.05, 0.08]);
+    expect(getMemoireRingCountOptions()).toEqual([-50, -100]);
   });
 
   it("derives ring dimensions from stone size and setting distances", () => {
@@ -61,9 +81,9 @@ describe("memoire ring rules", () => {
     const result = applyMemoireRingDimensions(ring, data);
 
     expect(result.valid).toBeTrue();
-    expect(result.ringWidth).toBe(4080);
+    expect(result.ringWidth).toBe(2500);
     expect(result.ringHeight).toBe(1428);
-    expect(ring.ringWidth).toBe(4080);
+    expect(ring.ringWidth).toBe(2500);
     expect(ring.ringHeight).toBe(1428);
   });
 });

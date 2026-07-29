@@ -32,6 +32,10 @@ export class ConfigMaterialComponent {
     this.closePresets();
   }
 
+  isMemoireRingEditor(): boolean {
+    return this.app.isMemoireRingEditorOpen(this.ringId);
+  }
+
   isActive_preset(preset: iDivPreset) {
     let result = null;
 
@@ -106,15 +110,17 @@ export class ConfigMaterialComponent {
 
   closePresets() {
     this.items = this.app.data.divPreset;
-    this.curPresetTitle = "Aufteilung";
+    this.curPresetTitle = this.isMemoireRingEditor() ? "Material" : "Aufteilung";
   }
 
   isDiv_s(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     let t = this.ringData[this.ringId].divPreset.split(":")[0].toUpperCase();
     return t == "D" || t == "DF";
   }
 
   isDiv_w(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     let t = this.ringData[this.ringId].divPreset.split(":")[0].toUpperCase();
     return t == "W" || t == "WF";
   }
@@ -198,6 +204,7 @@ export class ConfigMaterialComponent {
   }
 
   getValue_material(): iMaterial | undefined {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     let M = this.ringData[this.ringId].material[this.curMaterialIndex];
     return this.app.data.material.find(function (e: iMaterial) {
       return e.id == M;
@@ -205,6 +212,7 @@ export class ConfigMaterialComponent {
   }
 
   setValue_material(value: iMaterial) {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     RingData.setMaterial(this.ringData[this.ringId], this.curMaterialIndex, value.id);
     this.materialDropDown.value = this.getValue_material();
     let that = this;
@@ -218,6 +226,7 @@ export class ConfigMaterialComponent {
   }
 
   getOptions_surface(): iSurface[] {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     let ringData = this.ringData[this.ringId];
     let mDiv = ringData.materialDiv;
 
@@ -235,6 +244,7 @@ export class ConfigMaterialComponent {
   }
 
   getValue_surface(): iSurface | undefined {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     let S = this.ringData[this.ringId].surface[this.curMaterialIndex];
     return this.app.data.surface.find(function (e: iSurface) {
       return e.id == S;
@@ -242,6 +252,7 @@ export class ConfigMaterialComponent {
   }
 
   setValue_surface(value: iSurface) {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     RingData.setSurface(this.ringData[this.ringId], this.curMaterialIndex, value.id);
     let that = this;
     onRingDataPropertyChange(this.ringId, "surface", function (index, data) {
@@ -254,14 +265,17 @@ export class ConfigMaterialComponent {
   }
 
   getValue_fineness(): number[] {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     return this.app.data.material[this.ringData[this.ringId].material[this.curMaterialIndex]].fineness;
   }
 
   isActive_fineness(value: number) {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     return this.ringData[this.ringId].fineness[this.curMaterialIndex] == value;
   }
 
   setValue_fineness(value: number) {
+    if (this.isMemoireRingEditor()) this.curMaterialIndex = 0;
     RingData.setFineness(this.ringData[this.ringId], this.curMaterialIndex, value);
     let that = this;
     onRingDataPropertyChange(this.ringId, "fineness", function (index, data) {
@@ -271,6 +285,7 @@ export class ConfigMaterialComponent {
 
   // sobald die Materialaufteilung bei den Ringen unterschiedlich ist, wird kein PropertySync mehr angeboten
   canPropertySync(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     let result = true;
     let materialCount = this.ringData[this.ringId].materialDiv.length;
 

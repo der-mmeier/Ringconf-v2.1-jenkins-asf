@@ -3,9 +3,25 @@ import {iAppData, iPresetStone, iStoneCut, iStoneMode, iStoneSize} from "./app.i
 
 export const MEMOIRE_RING_ALLOWED_PROFILES = ["P3", "P4"] as const;
 export const MEMOIRE_RING_DEFAULT_PROFILE = "P3";
-export const MEMOIRE_RING_ALLOWED_STONE_MODES = [20, 30, 44, 45] as const;
+export const MEMOIRE_RING_ALLOWED_STONE_MODES = [20, 30, 44] as const;
 export const MEMOIRE_RING_DEFAULT_STONE_MODE = 20;
 export const MEMOIRE_RING_DEFAULT_COUNT = -50;
+export const MEMOIRE_RING_ALLOWED_COUNTS = [-50, -100] as const;
+export const MEMOIRE_RING_DEFAULT_STONE_CUT_LEGACY_ID = 1;
+export const MEMOIRE_RING_DEFAULT_STONE_SIZE = 1900;
+
+const MEMOIRE_RING_KRABBEN_MODE = 44;
+const MEMOIRE_RING_MODE_VIEW: Record<number, Partial<iStoneMode>> = {
+  [MEMOIRE_RING_KRABBEN_MODE]: {
+    name: "Krabben",
+    img: "icon-stone-krabben.svg",
+  },
+};
+const MEMOIRE_RING_STONE_SIZE_CARATS: Record<number, readonly number[]> = {
+  20: [0.005, 0.01, 0.02, 0.03, 0.05],
+  30: [0.005, 0.01, 0.02, 0.03, 0.05],
+  [MEMOIRE_RING_KRABBEN_MODE]: [0.01, 0.02, 0.03, 0.05, 0.08],
+};
 
 export interface MemoireDimensionResult {
   ringWidth: number;
@@ -23,15 +39,34 @@ export function isMemoireRingStoneMode(mode: number): boolean {
 }
 
 export function getMemoireStoneModeItems(items: readonly iStoneMode[]): iStoneMode[] {
-  return items
-    .map(item => {
-      if (item.items) {
-        const childItems = getMemoireStoneModeItems(item.items);
-        return childItems.length ? {...item, items: childItems} : null;
-      }
-      return item.mode !== undefined && isMemoireRingStoneMode(item.mode) ? item : null;
-    })
-    .filter((item): item is iStoneMode => item !== null);
+  const result: iStoneMode[] = [];
+  items.forEach(item => {
+    if (item.items) {
+      result.push(...getMemoireStoneModeItems(item.items));
+      return;
+    }
+    if (item.mode !== undefined && isMemoireRingStoneMode(item.mode)) {
+      result.push({...item, ...MEMOIRE_RING_MODE_VIEW[item.mode]});
+    }
+  });
+  return sortMemoireStoneModes(result);
+}
+
+export function getMemoireRingStoneCutOptions(options: readonly iStoneCut[]): iStoneCut[] {
+  return options.filter(isMemoireRingStoneCut);
+}
+
+export function getMemoireRingStoneSizeOptions(mode: number, options: readonly iStoneSize[]): iStoneSize[] {
+  return options.filter(item => isMemoireRingStoneSizeAllowed(mode, item));
+}
+
+export function isMemoireRingStoneSizeAllowed(mode: number, sizeItem: iStoneSize): boolean {
+  const allowedCarats = MEMOIRE_RING_STONE_SIZE_CARATS[mode] ?? [];
+  return allowedCarats.some(carat => Math.abs(Number(sizeItem.carat) - carat) < 0.00001);
+}
+
+export function getMemoireRingCountOptions(): number[] {
+  return [...MEMOIRE_RING_ALLOWED_COUNTS];
 }
 
 export function applyMemoireRingDefaults(ring: RingData, data: iAppData): MemoireDimensionResult {
@@ -50,13 +85,21 @@ export function applyMemoireRingDefaults(ring: RingData, data: iAppData): Memoir
     }
   }
 
-  if (stoneGroup.count !== MEMOIRE_RING_DEFAULT_COUNT) {
+  normalizeMemoireStoneSelection(ring, data);
+
+  if (!MEMOIRE_RING_ALLOWED_COUNTS.includes(stoneGroup.count as typeof MEMOIRE_RING_ALLOWED_COUNTS[number])) {
     stoneGroup.count = MEMOIRE_RING_DEFAULT_COUNT;
     ring.isDirty = true;
   }
-  if (stoneGroup.rows < 1) {
+  if (stoneGroup.rows !== 1) {
     stoneGroup.rows = 1;
     ring.isDirty = true;
+  }
+  if (ring.divPreset !== "-:1") {
+    ring.divPreset = "-:1";
+  }
+  if (ring.hasExteriorEngraving) {
+    RingData.setExteriorEngravingType(ring, "none");
   }
   stoneGroup.distribution = findStoneMode(data, stoneGroup.mode)?.distribution ?? stoneGroup.distribution ?? 0;
 
@@ -64,6 +107,7 @@ export function applyMemoireRingDefaults(ring: RingData, data: iAppData): Memoir
 }
 
 export function applyMemoireRingDimensions(ring: RingData, data: iAppData): MemoireDimensionResult {
+  normalizeMemoireStoneSelection(ring, data);
   const result = deriveMemoireRingDimensions(ring, data);
   if (result.valid) {
     ring.ringWidth = result.ringWidth;
@@ -90,7 +134,7 @@ export function deriveMemoireRingDimensions(ring: RingData, data: iAppData): Mem
     return invalid("Memoirering-Abstaende fuer Profil " + ring.profileName + " fehlen.");
   }
 
-  const rows = Math.max(1, stoneGroup.rows || 1);
+  const rows = 1;
   const stoneToBevelX = normalizeDistance(distances.stoneToBevel_x, stoneSize.size);
   const rowWidth = stoneSize.size * rows
     + distances.stoneToStone_x * Math.max(0, rows - 1)
@@ -138,6 +182,38 @@ function findStoneCutForGroup(data: iAppData, stoneGroup: iPresetStone): iStoneC
     return item.allowedStoneMode?.includes(stoneGroup.mode)
       && (legacyId === stoneGroup.type || item.id === stoneGroup.stoneCut);
   });
+}
+
+function normalizeMemoireStoneSelection(ring: RingData, data: iAppData): void {
+  const stoneGroup = ring.stone[0];
+  const cuts = (data.stoneCut ?? data.stoneType) as iStoneCut[];
+  const brilliant = cuts.find(isMemoireRingStoneCut);
+  if (brilliant) {
+    if (stoneGroup.type !== MEMOIRE_RING_DEFAULT_STONE_CUT_LEGACY_ID || stoneGroup.stoneCut !== brilliant.id) {
+      RingData.setStoneCut(ring, 0, brilliant);
+    }
+  }
+
+  const currentCut = findStoneCutForGroup(data, stoneGroup) ?? brilliant;
+  if (!currentCut) return;
+
+  if (!isMemoireRingStoneSizeAllowed(stoneGroup.mode, findStoneSize(currentCut, stoneGroup.size) ?? currentCut.size[0])) {
+    const allowedSizes = getMemoireRingStoneSizeOptions(stoneGroup.mode, currentCut.size);
+    const preferred = allowedSizes.find(item => item.size === MEMOIRE_RING_DEFAULT_STONE_SIZE) ?? allowedSizes[0];
+    if (preferred) {
+      RingData.setStoneSize(ring, 0, preferred);
+    }
+  }
+}
+
+function isMemoireRingStoneCut(item: iStoneCut): boolean {
+  const legacyId = item.legacyId ?? item.id;
+  return legacyId === MEMOIRE_RING_DEFAULT_STONE_CUT_LEGACY_ID;
+}
+
+function sortMemoireStoneModes(items: iStoneMode[]): iStoneMode[] {
+  const order = new Map<number, number>(MEMOIRE_RING_ALLOWED_STONE_MODES.map((mode, index) => [mode, index]));
+  return items.sort((a, b) => (order.get(a.mode ?? 9999) ?? 9999) - (order.get(b.mode ?? 9999) ?? 9999));
 }
 
 function findStoneSize(stoneCut: iStoneCut | undefined, size: number): iStoneSize | undefined {

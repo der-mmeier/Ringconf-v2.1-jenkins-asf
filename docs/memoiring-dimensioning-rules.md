@@ -11,9 +11,33 @@ Step 02B.1 allows only existing setting modes that map to:
 
 - Verschnitt
 - Kanal
-- the existing side Verschnitt/Krabben rendering path
+- Krabben
 
 The editor must not expose "Ohne" for the Memoirering, because stone setting is always active.
+It must not expose the legacy "Seitlich" family label in the Memoirering workflow.
+
+## Stone Size And Count Rules
+
+Verschnitt and Kanal allow Halbkranz and Vollkranz with these stone sizes:
+
+- 0.005ct.
+- 0.01ct.
+- 0.02ct.
+- 0.03ct.
+- 0.05ct.
+
+Krabben allows Halbkranz and Vollkranz with these stone sizes:
+
+- 0.01ct.
+- 0.02ct.
+- 0.03ct.
+- 0.05ct.
+- 0.08ct.
+
+The stone cut is always Brillant. The editor shows it as a disabled select field.
+The row count is always 1 and is not displayed.
+The count selector exposes only Halbkranz (`-50`) and Vollkranz (`-100`).
+The position controls are not part of the Memoirering workflow.
 
 ## Initial State
 
@@ -23,7 +47,9 @@ When the Memoirering is first added:
 - the editor opens directly on Steinbesatz,
 - default range/count is half ring (`-50`),
 - default setting is Verschnitt (`20`),
+- default stone cut is Brillant,
 - profile is coerced to P3 when the previous value is not P3 or P4,
+- material division is coerced to one-color (`-:1`),
 - width and height are derived immediately before rendering.
 
 ## Profile Rules
@@ -41,7 +67,7 @@ Width is derived from:
 - selected stone size,
 - selected stone mode minimum width,
 - selected stone cut minimum width,
-- row count,
+- fixed row count 1,
 - `stoneToStone_x`,
 - `stoneToBevel_x` on both sides.
 
@@ -53,6 +79,14 @@ Height is derived from:
 - setting-specific reserve.
 
 Derived values are clamped only by the active profile limits. If the required minimum lies outside the profile limits, confirmation is blocked and a deterministic log message is shown.
+
+## Editor Scope
+
+The Memoirering editor shows:
+
+- Material as one-color only, without material division controls.
+- Engraving as Innengravur only, with the existing fonts and symbols.
+- No Aussengravur controls.
 
 ## Out Of Scope For 02B.1
 
