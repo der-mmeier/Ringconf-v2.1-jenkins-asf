@@ -9,7 +9,7 @@
 }
 
 <div class="mode-wrapper">
-  @for (item of items; track trackByFn($index, item)) {
+  @for (item of getStoneModeItems(); track trackByFn($index, item)) {
     <x-image-card
       [class.active]="isActive_stoneMode(item)"
       [class.disabled]="isDisabled_stoneMode(item)"
@@ -28,13 +28,22 @@
       [onValueFormat]="onValueFormat_stoneMaterialType"
       [that]="this"
     (onSelect)="onSelect_stoneMaterialType($event)"></x-dropdown>
-    <x-dropdown class="desktop-stone-select" title="Schliff"
-      [options]="stoneCutOptions"
-      [value]="selectedStoneCut"
-      [onValueFormat]="onValueFormat_stoneCut"
-      [onValueHidden]="onValueHidden_stoneCut"
-      [that]="this"
-    (onSelect)="onSelect_stoneCut($event)"></x-dropdown>
+    @if (isMemoireRingEditor()) {
+      <label class="desktop-stone-select disabled-stone-select">
+        <span>Schliff</span>
+        <select disabled>
+          <option>Brillant</option>
+        </select>
+      </label>
+    } @else {
+      <x-dropdown class="desktop-stone-select" title="Schliff"
+        [options]="stoneCutOptions"
+        [value]="selectedStoneCut"
+        [onValueFormat]="onValueFormat_stoneCut"
+        [onValueHidden]="onValueHidden_stoneCut"
+        [that]="this"
+      (onSelect)="onSelect_stoneCut($event)"></x-dropdown>
+    }
     <div class="mobile-stone-strip">
       <h6 class="title">Steinart</h6>
       <div class="mobile-option-strip">
@@ -47,20 +56,22 @@
         }
       </div>
     </div>
-    <div class="mobile-stone-strip">
-      <h6 class="title">Schliff</h6>
-      <div class="mobile-option-strip">
-        @for (item of stoneCutOptions; track item.id) {
-          <div class="mobile-option-item stone-type-chip"
-            [class.active]="selectedStoneCut?.id === item.id"
-            [class.disabled]="onValueHidden_stoneCut(this, item)"
-            (mousedown)="onSelect_stoneCut(item)">
-            <img class="mobile-option-icon" src="{{env.assetFolderLocation}}/assets/imgui/{{item.img}}" alt="">
-            <span class="mobile-option-label">{{item.name}}</span>
-          </div>
-        }
+    @if (!isMemoireRingEditor()) {
+      <div class="mobile-stone-strip">
+        <h6 class="title">Schliff</h6>
+        <div class="mobile-option-strip">
+          @for (item of stoneCutOptions; track item.id) {
+            <div class="mobile-option-item stone-type-chip"
+              [class.active]="selectedStoneCut?.id === item.id"
+              [class.disabled]="onValueHidden_stoneCut(this, item)"
+              (mousedown)="onSelect_stoneCut(item)">
+              <img class="mobile-option-icon" src="{{env.assetFolderLocation}}/assets/imgui/{{item.img}}" alt="">
+              <span class="mobile-option-label">{{item.name}}</span>
+            </div>
+          }
+        </div>
       </div>
-    </div>
+    }
   </div>
   <div class="stone-wrapper">
     <x-dropdown class="desktop-stone-select" title="Steingr&ouml;&szlig;e / Carat"
@@ -125,7 +136,7 @@
     @if (isVisible_count()) {
       <x-dropdown
         [title]="getTitle_stoneCount()"
-        [options]="stoneCount"
+        [options]="getOptions_stoneCount()"
         [value]="getValue_stoneCount()"
         [onValueFormat]="onValueFormat_stoneCount"
         [onValueHidden]="onValueHidden_stoneCount"

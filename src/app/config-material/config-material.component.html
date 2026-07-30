@@ -1,25 +1,27 @@
 <h6 class="title">
-  {{curPresetTitle}}
+  {{isMemoireRingEditor() ? 'Material' : curPresetTitle}}
 </h6>
 
-@if (items != app.data.divPreset) {
+@if (!isMemoireRingEditor() && items != app.data.divPreset) {
   <div class="close" (mousedown)="closePresets()">
     <img src="{{env.assetFolderLocation}}/assets/imgui/icon-close-black.svg" alt="">
   </div>
 }
 
-<div class="preset-wrapper">
-  @for (item of items; track trackByFn($index, item)) {
-    <x-image-card
-      [class.active]="isActive_preset(item)"
-      [class.disabled]="isDisabled_preset(item)"
-      (mousedown)="selectPreset(item)"
-      title="{{item.name}}"
-      [image]="curPreset != null ? env.assetFolderLocation+'/assets/imgui/'+ curPreset.img : env.assetFolderLocation+'/assets/imgui/'+item.img">
-    </x-image-card>
-  }
-</div>
-<x-property-sync-dialog [ringId]="ringId" property="divPreset"></x-property-sync-dialog>
+@if (!isMemoireRingEditor()) {
+  <div class="preset-wrapper">
+    @for (item of items; track trackByFn($index, item)) {
+      <x-image-card
+        [class.active]="isActive_preset(item)"
+        [class.disabled]="isDisabled_preset(item)"
+        (mousedown)="selectPreset(item)"
+        title="{{item.name}}"
+        [image]="curPreset != null ? env.assetFolderLocation+'/assets/imgui/'+ curPreset.img : env.assetFolderLocation+'/assets/imgui/'+item.img">
+      </x-image-card>
+    }
+  </div>
+  <x-property-sync-dialog [ringId]="ringId" property="divPreset"></x-property-sync-dialog>
+}
 
 @if (isDiv_s()) {
   <h6 class="title">
@@ -56,14 +58,16 @@
 <h6 class="title">
   Farbe
 </h6>
-<div class="materialindex-wrapper">
-  @for (color of getOptions_materialColor(); track trackByFn(i, color); let i = $index) {
-    <div class="item" [class.active]="i==curMaterialIndex"
-      (mousedown)="curMaterialIndex=i">
-      <div class="color" style="background-color:{{color}}">{{i + 1}}</div>
-    </div>
-  }
-</div>
+@if (!isMemoireRingEditor()) {
+  <div class="materialindex-wrapper">
+    @for (color of getOptions_materialColor(); track trackByFn(i, color); let i = $index) {
+      <div class="item" [class.active]="i==curMaterialIndex"
+        (mousedown)="curMaterialIndex=i">
+        <div class="color" style="background-color:{{color}}">{{i + 1}}</div>
+      </div>
+    }
+  </div>
+}
 
 <x-dropdown #materialDropDown class="desktop-material-dropdown" title="" [options]="app.data.material" [value]="getValue_material()"
   [onValueFormat]="onValueFormat_material"
@@ -121,6 +125,6 @@
 
 <!-- Legacy example removed: use @if for conditional rendering. -->
 
-@if (ringData[ringId].hasFreeDiv) {
+@if (!isMemoireRingEditor() && ringData[ringId].hasFreeDiv) {
   <x-mts-horizontal [ringId]=ringId (onValueGapChanged)="onValueGapArrayChanged($event)" mode="material"></x-mts-horizontal>
 }

@@ -14,12 +14,18 @@ import {
 
 describe("preset slots", () => {
   function ring(value: string) {
-    return {
+    const item = {
       value,
       clone(other: unknown) {
         this.value = String((other as {value: string}).value);
       },
     };
+    Object.defineProperty(item, "cartActive", {
+      value: true,
+      writable: true,
+      enumerable: false,
+    });
+    return item as typeof item & {cartActive: boolean};
   }
 
   it("defines the four stable preset roles", () => {
@@ -70,6 +76,19 @@ describe("preset slots", () => {
     });
   });
 
+  it("does not serialize inactive optional placeholders in save cache items", () => {
+    const slots = [ring("female"), ring("male"), ring("engagement"), ring("memoire")];
+    slots[2].cartActive = false;
+    slots[3].cartActive = false;
+
+    expect(createPresetSaveCacheItem("ABCD-EFGH", slots, "image")).toEqual({
+      id: "ABCD-EFGH",
+      preset_0: JSON.stringify({value: "female"}),
+      preset_1: JSON.stringify({value: "male"}),
+      img: "image",
+    });
+  });
+
   it("clones only delivered preset slots", () => {
     const slots = [ring("female"), ring("male"), ring("engagement"), ring("memoire")];
     cloneLoadedPresetSlots(slots, {
@@ -82,6 +101,17 @@ describe("preset slots", () => {
     expect(slots[0].value).toBe("new female");
     expect(slots[1].value).toBe("new male");
     expect(slots[2].value).toBe("engagement");
+    expect(slots[2].cartActive).toBeFalse();
     expect(slots[3].value).toBe("new memoire");
+    expect(slots[3].cartActive).toBeTrue();
+  });
+
+  it("serializes only active optional slots", () => {
+    const slots = [ring("female"), ring("male"), ring("engagement"), ring("memoire")];
+    slots[2].cartActive = false;
+
+    expect(serializeOptionalPresetSlots(slots)).toEqual({
+      preset_3: JSON.stringify({value: "memoire"}),
+    });
   });
 });

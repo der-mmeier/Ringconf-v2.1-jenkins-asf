@@ -3,7 +3,7 @@
     <img src="{{env.assetFolderLocation}}/assets/imgui/icon-save-and-load.svg">
     Ringe Speichern oder Laden
   </div>
-  <div (mousedown)="app.state.toolsMenu=false; app.state.ringDetails=true">
+  <div (mousedown)="app.openRingDetails()">
     <img src="{{env.assetFolderLocation}}/assets/imgui/icon-details.svg">
     Details Ihrer Konfiguration
   </div>
@@ -27,7 +27,7 @@
     <img src="{{env.assetFolderLocation}}/assets/imgui/icon-save-and-load.svg">
     Ringe Speichern oder Laden
   </div>
-  <div (mousedown)="app.state.toolsMenu=false; app.state.ringDetails=true">
+  <div (mousedown)="app.openRingDetails()">
     <img src="{{env.assetFolderLocation}}/assets/imgui/icon-details.svg">
     Details Ihrer Konfiguration
   </div>

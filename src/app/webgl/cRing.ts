@@ -360,6 +360,60 @@ export class cRing {
     }, 100);
   }
 
+  public requestMaterialOnlyUpdate()
+  {
+    if ((this.flags & eRingFlags.IsComputing) == eRingFlags.IsComputing) {
+      return;
+    }
+
+    if (this.mesh.length === 0 || this.meshData.length === 0) {
+      this.ringData.isDirty = true;
+      return;
+    }
+
+    this.flags |= eRingFlags.InvalidateMaterialOnly;
+    this.flags &= ~eRingFlags.IsValid;
+    this.compute();
+  }
+
+  private getRingRotationYDeg(): number {
+    const values = AppComponent.app.data.webglSettings.ringRotationY || [];
+    const value = values[this.ringData.index];
+    if (Number.isFinite(value)) return value;
+    if (this.ringData.index === 2 || this.ringData.index === 3) {
+      const anchor = RingData.list[0]?.cartActive ? 0 : 1;
+      const anchorValue = values[anchor];
+      return Number.isFinite(anchorValue) ? anchorValue : 0;
+    }
+    return 0;
+  }
+
+  private getRingOffsetZ(): number {
+    const values = AppComponent.app.data.webglSettings.ringOffsetZ || [];
+    const value = values[this.ringData.index];
+    if (Number.isFinite(value)) return value;
+    if (this.ringData.index === 2 || this.ringData.index === 3) {
+      const anchor = RingData.list[0]?.cartActive ? 0 : 1;
+      const anchorValue = values[anchor];
+      return Number.isFinite(anchorValue) ? anchorValue : 0;
+    }
+    return 0;
+  }
+
+  private getOptionalRingOffsetX(): number {
+    if (this.ringData.index !== 2 && this.ringData.index !== 3) return 0;
+    const anchor = RingData.list[0]?.cartActive ? RingData.list[0] : RingData.list[1];
+    const anchorWidth = (anchor?.ringWidth ?? this.ringData.ringWidth) / 1000;
+    const ownWidth = this.ringData.ringWidth / 1000;
+    const clearDistance = 4;
+    const firstOffset = (anchorWidth / 2) + clearDistance + (ownWidth / 2);
+    if (this.ringData.index === 2) return firstOffset;
+    const engagement = RingData.list[2];
+    if (!engagement?.cartActive) return firstOffset;
+    const engagementWidth = engagement?.cartActive ? engagement.ringWidth / 1000 : ownWidth;
+    return firstOffset + (engagementWidth / 2) + clearDistance + (ownWidth / 2);
+  }
+
   private compute() //
   {
     let that = this;
@@ -386,9 +440,11 @@ export class cRing {
       that.ringData.isDirty = false;
     }
 
+    const materialOnly = (that.flags & eRingFlags.InvalidateMaterialOnly) == eRingFlags.InvalidateMaterialOnly;
+
     if (!function preComputeMeshes(): boolean {
 
-      if ((that.flags & eRingFlags.InvalidateMaterialOnly) == eRingFlags.InvalidateMaterialOnly) return true;
+      if (materialOnly) return true;
 
       that.flags |= eRingFlags.IsComputing;
 
@@ -3599,7 +3655,8 @@ export class cRing {
         let a = that.ringData.ringWidth / 1000;
         let b = (that.ringData.ringSize / Math.PI / 2 + that.ringData.ringHeight) / 1000;
         that.cameraData.radius = b;
-        let rot = AppComponent.app.data.webglSettings.ringRotationY[that.ringData.index] * Math.PI / 180.0; // deg -> rad
+        let rot = that.getRingRotationYDeg() * Math.PI / 180.0; // deg -> rad
+        let ringOffsetZ = that.getRingOffsetZ();
 
         let camPosZ = -b * 5;
         // => Kameraposition für die Screenshots berechnen
@@ -3632,10 +3689,10 @@ export class cRing {
 
           v1.x -= v3.x;
           v1.x += 0.2;
-          v1.z += AppComponent.app.data.webglSettings.ringOffsetZ[that.ringData.index]; // Pivot
+          v1.z += ringOffsetZ; // Pivot
           v4.x -= v3.x;
           v4.x += 0.2;
-          v4.z += AppComponent.app.data.webglSettings.ringOffsetZ[that.ringData.index]; // Pivot
+          v4.z += ringOffsetZ; // Pivot
 
           v5.x = a;
         } else {
@@ -3650,10 +3707,10 @@ export class cRing {
 
           v1.x -= v3.x;
           v1.x -= 0.2;
-          v1.z += AppComponent.app.data.webglSettings.ringOffsetZ[that.ringData.index]; // Pivot
+          v1.z += ringOffsetZ; // Pivot
           v4.x -= v3.x;
           v4.x -= 0.2;
-          v4.z += AppComponent.app.data.webglSettings.ringOffsetZ[that.ringData.index]; // Pivot
+          v4.z += ringOffsetZ; // Pivot
 
           v5.x = -a;
         }
@@ -3663,13 +3720,17 @@ export class cRing {
 
         // that.position = v1; => funktioniert nicht in JS !!
         v1.toRef(that.position);
+        const optionalOffsetX = that.getOptionalRingOffsetX();
+        that.position.x += optionalOffsetX;
 
         v2 = v1;
+        v2.x = that.position.x;
         v2.y = b; // Ringmittelpunkt -> Kameratarget
         v2.toRef(that.cameraData.target);
 
         v4.y = b * 3;
-        v4.z += AppComponent.app.data.webglSettings.ringOffsetZ[that.ringData.index]; // Kameraposition für Screenshot
+        v4.x += optionalOffsetX;
+        v4.z += ringOffsetZ; // Kameraposition für Screenshot
         v4.toRef(that.cameraData.position);
 
         that.cameraData.distance_x = v5.x;
@@ -3683,7 +3744,7 @@ export class cRing {
         that.disposeMeshes();
 
         // pivot
-        that.pivot.rotation.y = AppComponent.app.data.webglSettings.ringRotationY[that.ringData.index] * Math.PI / 180.0;
+        that.pivot.rotation.y = that.getRingRotationYDeg() * Math.PI / 180.0;
         that.pivot.position.x = that.position.x;
         that.pivot.position.z = that.position.z;// + that.posZOffset;
         that.pivot.position.y = (that.ringData.ringSize / Math.PI / 2 + that.ringData.ringHeight) / 1000;
@@ -4597,7 +4658,7 @@ export class cRing {
         }
       }
 
-      if (1) {
+      if (!materialOnly) {
         // => Alpha
         /*
         Die UV-Koordinaten werden bereits in der createMeshes() Funktion umgerechten

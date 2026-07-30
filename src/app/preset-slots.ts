@@ -99,6 +99,7 @@ export type SerializedPresetSaveItem = SerializedPresetSlots & {
 };
 
 export interface PresetSlotRing {
+  cartActive?: boolean;
   clone(other: unknown): void;
 }
 
@@ -117,7 +118,7 @@ export function serializeOptionalPresetSlots(rings: readonly (PresetSlotRing | u
   const result: SerializedPresetSlots = {};
   for (const slot of OPTIONAL_PRESET_SLOTS) {
     const ring = rings[slot];
-    if (ring) {
+    if (ring?.cartActive) {
       result[getPresetSlotKey(slot)] = JSON.stringify(ring);
     }
   }
@@ -129,9 +130,15 @@ export function cloneLoadedPresetSlots(rings: readonly (PresetSlotRing | undefin
     const ring = rings[slot];
     const value = item[getPresetSlotKey(slot)];
     if (!ring || typeof value !== "string" || value.length === 0) {
+      if (ring && OPTIONAL_PRESET_SLOTS.includes(slot)) {
+        ring.cartActive = false;
+      }
       continue;
     }
     ring.clone(JSON.parse(value));
+    if (OPTIONAL_PRESET_SLOTS.includes(slot)) {
+      ring.cartActive = true;
+    }
   }
 }
 
@@ -144,7 +151,7 @@ export function createPresetSaveCacheItem(id: string, rings: readonly (PresetSlo
 
   return {
     id,
-    ...serializeExistingPresetSlots(rings),
+    ...serializeOptionalPresetSlots(rings),
     preset_0: JSON.stringify(preset0),
     preset_1: JSON.stringify(preset1),
     img,

@@ -3,7 +3,7 @@ import {AppComponent} from "../app.component";
 import {RingData} from "../app.ringdata";
 import {onRingDataPropertyChange} from "../property-sync-dialog/property-sync-dialog.component";
 import {environment} from "../../environments/environment";
-import {cRing, eRingFlags} from "../webgl/cRing";
+import {cRing} from "../webgl/cRing";
 import {WebglComponent} from "../webgl/webgl.component";
 import {
   ExteriorEngravingType,
@@ -156,8 +156,7 @@ export class ConfigEngravingComponent implements OnDestroy
     event?.preventDefault();
     let changed = false;
     this.ringData.forEach(f=> {
-      if (f.engravingFont !== value) {
-        f.engravingFont = value;
+      if (RingData.setEngravingFontPreview(f, value)) {
         this.invalidateEngravingTexture(f.index);
         changed = true;
       }
@@ -173,7 +172,12 @@ export class ConfigEngravingComponent implements OnDestroy
     return isEngravingOfferVisible(this.app.data, "inner-text");
   }
 
+  isMemoireRingEditor(): boolean {
+    return this.app.isMemoireRingEditorOpen(this.ringId);
+  }
+
   isAnyExteriorVisible(): boolean {
+    if (this.isMemoireRingEditor()) return false;
     return this.exteriorTypes.some(type => this.isExteriorTypeVisible(type.id));
   }
 
@@ -182,6 +186,7 @@ export class ConfigEngravingComponent implements OnDestroy
   }
 
   isExteriorTypeVisible(type: ExteriorEngravingType): boolean {
+    if (this.isMemoireRingEditor()) return false;
     const offerId = exteriorTypeToOfferId(type);
     return offerId ? isEngravingOfferVisible(this.app.data, offerId) : false;
   }
@@ -396,9 +401,10 @@ export class ConfigEngravingComponent implements OnDestroy
   private invalidateEngravingTexture(ringId: number) {
     const ring = cRing.list.find(item => item.ringData.index === ringId);
     if (ring) {
-      ring.flags |= eRingFlags.InvalidateMaterialOnly;
+      ring.requestMaterialOnlyUpdate();
+    } else {
+      this.ringData[ringId].isDirty = true;
     }
-    this.ringData[ringId].isDirty = true;
   }
 
   private getInnerInput(): HTMLInputElement | null {
@@ -432,8 +438,9 @@ export class ConfigEngravingComponent implements OnDestroy
       return;
     }
     this.lastInnerPreviewValues[this.ringId] = next;
-    this.ringData[this.ringId].engraving = next;
-    this.invalidateEngravingTexture(this.ringId);
+    if (RingData.setEngravingPreview(this.ringData[this.ringId], next)) {
+      this.invalidateEngravingTexture(this.ringId);
+    }
   }
 
   private scheduleExteriorEngravingPreview(value: string) {

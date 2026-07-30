@@ -45,6 +45,9 @@ export class ConfigDimensionComponent
   }
 
   setOption(property:string, event:any) {
+    if (this.app.isMemoireRingEditorOpen(this.ringId) && (property === "ringWidth" || property === "ringHeight")) {
+      return;
+    }
     // @ts-ignore
     this.ringData[this.ringId][property]=event;
     onRingDataPropertyChange(this.ringId, property);
@@ -106,5 +109,10 @@ export class ConfigDimensionComponent
     value /= 1000;
     return value.toFixed(1)+ " ("+(value / Math.PI).toFixed(1) + " mm)";
     // return (value / Math.PI).toFixed(1) + " mm (" + value.toFixed(1) + ")";
+  }
+
+  isMemoireRingEditor(): boolean
+  {
+    return this.app.isMemoireRingEditorOpen(this.ringId);
   }
 }
